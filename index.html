@@ -197,4 +197,9 @@ if(ok){S[i+'-'+j]=1;save();const c=app.querySelector('.leida');c.setAttribute('a
 if(n=x('#next')){const i=+n.dataset.i,j=+n.dataset.j;show(j+1<D.M[i].l.length?['lesson',i,j+1]:['home'])}});
 document.addEventListener('input',e=>{if(e.target.id=='s')filtra()});
 show(['home']);
+
+const VER='5cc0efebf7';let vt=0;
+const nueva=async()=>{if(!/^https/.test(location.protocol)||Date.now()-vt<5000)return;vt=Date.now();try{const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)return;const m=(await r.text()).match(/const VER='(\w+)'/);
+if(m&&m[1]!=VER&&view[0]=='home'&&sessionStorage.getItem('v')!=m[1]){sessionStorage.setItem('v',m[1]);location.reload()}}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)nueva()});addEventListener('pageshow',nueva);
 </script></body></html>
