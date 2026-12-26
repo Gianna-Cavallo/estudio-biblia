@@ -65,7 +65,7 @@ input{width:100%;font:inherit;padding:12px 14px;border-radius:8px;border:1px sol
 .today+#s{margin-top:20px}.row{display:flex;align-items:center;border-bottom:1px solid var(--line)}.row .item{border:0;flex:1;min-width:0}
 .chk{flex:none;width:52px;height:56px;margin-right:-11px;display:grid;place-items:center}.chk i,.leida i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--mu);color:var(--on);flex:none}
 [data-ck][aria-pressed=true] i{background:var(--ac);border-color:var(--ac)}[data-ck][aria-pressed=true] i:before{content:"";width:7px;height:13px;border:solid;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg)}
-.leida{display:flex;align-items:center;gap:12px;min-height:48px;margin:20px 0 4px;font-weight:600}
+.rec h3{margin:24px 0 4px}.rec p{margin:0}.wday+#s{margin-top:20px}.leida{display:flex;align-items:center;gap:12px;min-height:48px;margin:20px 0 4px;font-weight:600}
 @media(prefers-reduced-motion:no-preference){.pop i{animation:pop .28s}}@keyframes pop{40%{transform:scale(1.18)}}
 .map{width:100%;border-radius:6px;border:1px solid var(--line)}g.pin{cursor:pointer}
 </style></head><body><main id="app"></main><div id="pop" class="card" hidden></div><nav id="nav"></nav>
@@ -113,14 +113,13 @@ return fig('hero','hero')+'<h1>Mi estudio de la Biblia</h1><div class="mu">'+don
 +'<h3>El recorrido</h3><p class="mu">Toda la Biblia en orden cronológico. Tocá el círculo para tildar lo que ya estudiaste.</p>'+D.M.map((m,i)=>'<div class="row"><button class="item" data-go="mod,'+i+'"><span class="num">'+i+'</span><span><b>'+m.t+'</b><span class="mu">'+count(i)+' de '+m.l.length+' lecciones</span></span></button>'+chk('M'+i,count(i)==m.l.length,m.t)+'</div>').join('')},
 mod(i){const m=D.M[i];return '<button class="crumb" data-go="home">‹ Inicio</button><h1>'+m.t+'</h1>'+meter(count(i),m.l.length)+m.l.map((l,j)=>'<div class="row"><button class="item" data-go="lesson,'+i+','+j+'"><span class="num">'+(j+1)+'</span><span><b>'+l.t+'</b></span></button>'+chk(i+'-'+j,S[i+'-'+j],l.t)+'</div>').join('')},
 lesson(i,j){const m=D.M[i],l=m.l[j];
-const opts=l.o.map((o,k)=>[o,k]).sort((a,b)=>((a[1]*7+j*3+2)%l.o.length)-((b[1]*7+j*3+2)%l.o.length));
 return '<button class="crumb" data-go="mod,'+i+'">‹ '+m.t+', lección '+(j+1)+' de '+m.l.length+'</button>'+fig(i+'-'+j)+'<h2>'+l.t+'</h2><div class="text">'+terms(l.b)+'</div>'
 +(l.r?'<div class="read"><span>Leé en tu Biblia</span><b>'+l.r+'</b></div>':'')
-+'<button class="leida" data-ck="'+i+'-'+j+'" aria-pressed="'+!!S[i+'-'+j]+'"><i></i><span>'+(S[i+'-'+j]?'Lección leída':'Marcar como leída')+'</span></button><h3>'+l.q+'</h3>'+opts.map(o=>'<button class="opt" data-a="'+o[1]+'">'+o[0]+'</button>').join('')+'<p id="fb" aria-live="polite"></p>'
-+'<button class="go" id="next" data-i="'+i+'" data-j="'+j+'"'+(S[i+'-'+j]?'':' hidden')+'>'+(j+1<m.l.length?'Siguiente lección':'Terminar la etapa')+'</button>'},
++'<div class="rec"><h3>'+l.q+'</h3><p><b>'+l.o[0]+'.</b> '+l.w+'</p></div>'
++'<button class="leida" data-ck="'+i+'-'+j+'" aria-pressed="'+!!S[i+'-'+j]+'"><i></i><span>'+(S[i+'-'+j]?'Lección leída':'Marcar como leída')+'</span></button>'
++'<button class="go" id="next" data-i="'+i+'" data-j="'+j+'">'+(j+1<m.l.length?'Siguiente lección':'Terminar la etapa')+'</button>'},
 words(){const ks=Object.keys(D.G).sort((a,b)=>norm(a).localeCompare(norm(b),'es')),d=ks[(day()*7)%ks.length];let L='';return '<h1>Glosario</h1><p class="mu">Las palabras que hacen falta para entender lo que leés.</p>'
 +'<div class="wday" style="--c:'+GCOL[GC[d]]+'"><small>La palabra de hoy</small><b>'+d+'</b><p>'+D.G[d]+'</p>'+lee(d)+'</div>'
-+'<button class="play" data-play="g"><b>¿Qué palabra es?</b><span>Leé la definición y elegí la palabra</span></button>'
 +'<input id="s" placeholder="Buscar una palabra"><div class="chips" role="group" aria-label="Filtrar por tema"><button data-cat="-1" class="on" aria-pressed="true" style="--c:var(--ac)">Todas</button>'+GN.map((c,k)=>'<button data-cat="'+k+'" aria-pressed="false" style="--c:'+GCOL[k]+'">'+c+'</button>').join('')+'</div>'
 +ks.map(k=>{const l=norm(k)[0].toUpperCase(),n=l!=L;L=l;return '<div class="pal w" data-c="'+GC[k]+'" style="--c:'+GCOL[GC[k]]+'"><span class="let" aria-hidden="true">'+l+'</span><div><b>'+k[0].toUpperCase()+k.slice(1)+'</b><p>'+D.G[k]+'</p>'+lee(k)+'</div></div>'}).join('')},
 people(){const ks=Object.keys(D.P),d=CON[day()%CON.length],vis=ks.filter(k=>SP[k]).length;let g='',gi=-1,h='<h1>Personajes</h1><p class="mu">'+(vis?'Ya conociste a '+vis+' de '+ks.length+'.':ks.length+' vidas que cuentan una sola historia.')+'</p>'
@@ -186,18 +185,14 @@ if(n=x('[data-pl]')){info(n.dataset.pl);if(M3)M3.pick(n.dataset.pl,1);return doc
 if(n=x('[data-m]')){if(M3){const k=n.dataset.m;k=='in'?M3.zoom(.7):k=='out'?M3.zoom(1.4):M3.turn(k=='l'?.4:-.4)}return}
 if(n=x('[data-p]'))return popup(D.PL[n.dataset.p][0],D.PL[n.dataset.p][3]);
 if(!x('#pop'))pop.hidden=true;
-if(n=x('[data-ck]')){const k=n.dataset.ck;tilda(k);if(view[0]=='lesson'){n.setAttribute('aria-pressed',!!S[k]);n.querySelector('span').textContent=S[k]?'Lección leída':'Marcar como leída';$('next').hidden=!S[k];return}
+if(n=x('[data-ck]')){const k=n.dataset.ck;tilda(k);if(view[0]=='lesson'){n.setAttribute('aria-pressed',!!S[k]);n.querySelector('span').textContent=S[k]?'Lección leída':'Marcar como leída';return}
 const y=scrollY;show(view,1);scrollTo(0,y);const b=app.querySelector('[data-ck="'+k+'"]');b.classList.add('pop');return b.focus({preventScroll:true})}
 if(n=x('[data-go]')){const p=n.dataset.go.split(',');return show([p[0]].concat(p.slice(1).map(Number)))}
-if(n=x('[data-a]')){const i=view[1],j=view[2],l=D.M[i].l[j],ok=n.dataset.a=='0';
-app.querySelectorAll('[data-a]').forEach(b=>b.classList.remove('ok','no'));n.classList.add(ok?'ok':'no');
-document.getElementById('fb').innerHTML=ok?'<b>Correcto.</b> '+l.w:'<b>No, esa no es.</b> Releé la explicación y probá de nuevo.';
-if(ok){S[i+'-'+j]=1;save();const c=app.querySelector('.leida');c.setAttribute('aria-pressed',true);c.querySelector('span').textContent='Lección leída';document.getElementById('next').hidden=false}return}
 if(n=x('#next')){const i=+n.dataset.i,j=+n.dataset.j;show(j+1<D.M[i].l.length?['lesson',i,j+1]:['home'])}});
 document.addEventListener('input',e=>{if(e.target.id=='s')filtra()});
 show(['home']);
 
-const VER='680dd78965';let vt=0;
+const VER='7e01ea78a0';let vt=0;
 const nueva=async()=>{if(!/^https/.test(location.protocol)||Date.now()-vt<5000)return;vt=Date.now();try{const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)return;const m=(await r.text()).match(/const VER='(\w+)'/);
 if(m&&m[1]!=VER&&view[0]=='home'&&sessionStorage.getItem('v')!=m[1]){sessionStorage.setItem('v',m[1]);location.reload()}}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)nueva()});addEventListener('pageshow',nueva);
