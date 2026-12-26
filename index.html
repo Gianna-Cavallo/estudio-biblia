@@ -125,7 +125,6 @@ words(){const ks=Object.keys(D.G).sort((a,b)=>norm(a).localeCompare(norm(b),'es'
 +ks.map(k=>{const l=norm(k)[0].toUpperCase(),n=l!=L;L=l;return '<div class="pal w" data-c="'+GC[k]+'" style="--c:'+GCOL[GC[k]]+'"><span class="let" aria-hidden="true">'+l+'</span><div><b>'+k[0].toUpperCase()+k.slice(1)+'</b><p>'+D.G[k]+'</p>'+lee(k)+'</div></div>'}).join('')},
 people(){const ks=Object.keys(D.P),d=CON[day()%CON.length],vis=ks.filter(k=>SP[k]).length;let g='',gi=-1,h='<h1>Personajes</h1><p class="mu">'+(vis?'Ya conociste a '+vis+' de '+ks.length+'.':ks.length+' vidas que cuentan una sola historia.')+'</p>'
 +'<button class="today" data-who="'+d+'">'+pic(d,960)+'<span class="tx"><small>El personaje de hoy</small><b>'+d+'</b><span>'+D.P[d][1]+'</span></span></button>'
-+'<button class="play" data-play="p"><b>¿Quién es?</b><span>Mirá la pintura y adiviná el personaje</span></button>'
 +'<input id="s" placeholder="Buscar un personaje"><div class="chips" role="group" aria-label="Ir a una época">'+EP.map((e,k)=>'<button data-ep="'+k+'" style="--c:'+EC[k]+'">'+e+'</button>').join('')+'</div>';
 for(const n of ks){const p=D.P[n];if(p[0]!=g){if(g)h+='</div>';g=p[0];gi=EP.indexOf(g);h+='<h2 class="grp sala" id="ep'+gi+'" style="--c:'+EC[gi]+'">'+g+'</h2><div class="gal">'}
 h+='<button class="por w'+(BIG.includes(n)?' big':'')+'" data-who="'+n+'" style="--c:'+EC[gi]+'">'+pic(n,BIG.includes(n)?500:330)+'<span class="tx"><b>'+n+'</b><span>'+p[1]+'</span></span>'+(SP[n]?'<i class="seen" title="Ya lo conociste">✓</i>':'')+'</button>'}return h+'</div>'},
@@ -198,7 +197,7 @@ if(n=x('#next')){const i=+n.dataset.i,j=+n.dataset.j;show(j+1<D.M[i].l.length?['
 document.addEventListener('input',e=>{if(e.target.id=='s')filtra()});
 show(['home']);
 
-const VER='5cc0efebf7';let vt=0;
+const VER='e0589975a6';let vt=0;
 const nueva=async()=>{if(!/^https/.test(location.protocol)||Date.now()-vt<5000)return;vt=Date.now();try{const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)return;const m=(await r.text()).match(/const VER='(\w+)'/);
 if(m&&m[1]!=VER&&view[0]=='home'&&sessionStorage.getItem('v')!=m[1]){sessionStorage.setItem('v',m[1]);location.reload()}}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)nueva()});addEventListener('pageshow',nueva);
