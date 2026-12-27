@@ -48,7 +48,7 @@ input{width:100%;font:inherit;padding:12px 14px;border-radius:8px;border:1px sol
 .sala{display:flex;align-items:center;gap:12px;margin:34px 0 14px;scroll-margin-top:64px}.sala:before{content:"";width:12px;height:12px;background:var(--c);transform:rotate(45deg);flex:none}.sala:after{content:"";flex:1;height:1px;background:var(--c)}
 .gal{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:12px}.por{position:relative;text-align:left;background:var(--card);padding:6px;box-shadow:0 1px 2px #0003,0 6px 14px #00000014;transition:transform .18s}.por .pic{aspect-ratio:3/4}.por .tx{left:6px;right:6px;bottom:6px}.por:active{transform:scale(.97)}
 .big{grid-column:span 2}.big .pic{aspect-ratio:4/3}.big .tx b{font-size:1.9rem}
-.seen{position:absolute;top:13px;right:13px;width:24px;height:24px;border-radius:50%;background:#fffffff0;color:#262521;font:600 13px/24px system-ui;text-align:center}
+
 .cuadro{background:var(--card);padding:12px;box-shadow:0 2px 4px #0003,0 14px 30px #0002;border:1px solid var(--line);margin:6px 0 10px}.cuadro .pic{aspect-ratio:4/5;max-height:62vh;width:100%}
 .cred{color:var(--mu);font-size:.85rem;margin:0 0 18px}.cred a{color:inherit}.rol{font:italic 1.35rem 'EB Garamond',Georgia,serif;margin:-.1em 0 .6em}.ficha h1{margin-bottom:.1em;font-size:2.8rem}.tag{display:inline-block;background:var(--c);color:#fff;border-radius:20px;padding:4px 13px;font-size:.88rem}
 .cap:first-letter{float:left;font-size:3.5em;line-height:.82;padding:5px 9px 0 0;color:var(--ac)}.imp{margin:24px -20px;padding:6px 20px 20px;background:var(--c);color:#fff}
@@ -94,8 +94,7 @@ const EP=[...new Set(Object.values(D.P).map(p=>p[0]))],EC=['#55634a','#8a5a35','
 const MC=['#6d6152','#55634a','#8a5a35','#94652a','#686a35','#7d3f3b','#69506b','#39656a','#6d6152','#9a4a2f','#4f6272','#69506b'];
 
 const TP={0:'Noé',1:'Abraham',2:'Moisés',3:'Josué',4:'Saúl',5:'David',6:'Salomón',7:'Roboam',8:'Elías',9:'Isaías',11:'Josías',12:'Jeremías',13:'Ciro',15:'Nehemías',16:'Alejandro Magno',19:'María, madre de Jesús',20:'Jesús',21:'Pablo',22:'Pedro',26:'Juan, el apóstol'};
-let SP={},GM=null;try{SP=JSON.parse(localStorage.getItem('biblia2p')||'{}')}catch(e){}
-const saveP=()=>{try{localStorage.setItem('biblia2p',JSON.stringify(SP))}catch(e){}};
+let GM=null;try{localStorage.removeItem('biblia2p')}catch(e){}
 const day=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
 const mezcla=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const DIB=(()=>{const GENTE={
@@ -463,12 +462,12 @@ words(){const ks=Object.keys(D.G).sort((a,b)=>norm(a).localeCompare(norm(b),'es'
 +'<div class="wday" style="--c:'+GCOL[GC[d]]+'"><small>La palabra de hoy</small><b>'+d+'</b><p>'+D.G[d]+'</p>'+lee(d)+'</div>'
 +'<input id="s" placeholder="Buscar una palabra"><div class="chips" role="group" aria-label="Filtrar por tema"><button data-cat="-1" class="on" aria-pressed="true" style="--c:var(--ac)">Todas</button>'+GN.map((c,k)=>'<button data-cat="'+k+'" aria-pressed="false" style="--c:'+GCOL[k]+'">'+c+'</button>').join('')+'</div>'
 +ks.map(k=>{const l=norm(k)[0].toUpperCase(),n=l!=L;L=l;return '<div class="pal w" data-c="'+GC[k]+'" style="--c:'+GCOL[GC[k]]+'"><span class="let" aria-hidden="true">'+l+'</span><div><b>'+k[0].toUpperCase()+k.slice(1)+'</b><p>'+D.G[k]+'</p>'+lee(k)+'</div></div>'}).join('')},
-people(){const ks=Object.keys(D.P),d=CON[day()%CON.length],vis=ks.filter(k=>SP[k]).length;let g='',gi=-1,h='<h1>Personajes</h1><p class="mu">'+(vis?'Ya conociste a '+vis+' de '+ks.length+'.':ks.length+' vidas que cuentan una sola historia.')+' Los dibujos son imaginados: no se sabe cómo era cada uno.'+'</p>'
+people(){const ks=Object.keys(D.P),d=CON[day()%CON.length]; let g='',gi=-1,h='<h1>Personajes</h1><p class="mu">'+ks.length+' vidas que cuentan una sola historia.'+' Los dibujos son imaginados: no se sabe cómo era cada uno.'+'</p>'
 +'<button class="today" data-who="'+d+'">'+pic(d,960)+'<span class="tx"><small>El personaje de hoy</small><b>'+d+'</b><span>'+D.P[d][1]+'</span></span></button>'
 +'<input id="s" placeholder="Buscar un personaje"><div class="chips" role="group" aria-label="Ir a una época">'+EP.map((e,k)=>'<button data-ep="'+k+'" style="--c:'+EC[k]+'">'+e+'</button>').join('')+'</div>';
 for(const n of ks){const p=D.P[n];if(p[0]!=g){if(g)h+='</div>';g=p[0];gi=EP.indexOf(g);h+='<h2 class="grp sala" id="ep'+gi+'" style="--c:'+EC[gi]+'">'+g+'</h2><div class="gal">'}
-h+='<button class="por w'+'" data-who="'+n+'" style="--c:'+EC[gi]+'">'+pic(n,330)+'<span class="tx"><b>'+n+'</b><span>'+p[1]+'</span></span>'+(SP[n]?'<i class="seen" title="Ya lo conociste">✓</i>':'')+'</button>'}return h+'</div>'},
-who(n){SP[n]=1;saveP();const p=D.P[n],ls=[],ks=Object.keys(D.P),at=ks.indexOf(n),c=EC[EP.indexOf(p[0])];D.M.forEach((m,i)=>m.l.forEach((l,j)=>{if(l.b.includes('['+n+']')||l.b.includes('|'+n+']'))ls.push('<button class="item" data-go="lesson,'+i+','+j+'"><span><b>'+l.t+'</b><span class="mu">'+m.t+'</span></span></button>')}));
+h+='<button class="por w'+'" data-who="'+n+'" style="--c:'+EC[gi]+'">'+pic(n,330)+'<span class="tx"><b>'+n+'</b><span>'+p[1]+'</span></span>'+'</button>'}return h+'</div>'},
+who(n){const p=D.P[n],ls=[],ks=Object.keys(D.P),at=ks.indexOf(n),c=EC[EP.indexOf(p[0])];D.M.forEach((m,i)=>m.l.forEach((l,j)=>{if(l.b.includes('['+n+']')||l.b.includes('|'+n+']'))ls.push('<button class="item" data-go="lesson,'+i+','+j+'"><span><b>'+l.t+'</b><span class="mu">'+m.t+'</span></span></button>')}));
 return '<div class="ficha" style="--c:'+c+'"><button class="crumb" data-back="1">‹ Volver</button><div class="cuadro">'+pic(n,960,1)+'</div>'
 +'<h1>'+n+'</h1><p class="rol">'+p[1]+'</p><span class="tag">'+p[0]+'</span><h3>Su historia</h3><div class="text cap">'+p[2]+'</div><div class="imp"><h3>Por qué importa</h3><div class="text">'+p[3]+'</div></div><div class="read"><span>Leé en tu Biblia</span><b>'+p[4]+'</b></div>'+(ls.length?'<h3>Aparece en</h3>'+ls.join(''):'')
 +'<div class="pn">'+(at?'<button data-who="'+ks[at-1]+'" data-swap="1"><small>Anterior</small><b>'+ks[at-1]+'</b></button>':'<span></span>')+(at<ks.length-1?'<button data-who="'+ks[at+1]+'" data-swap="1"><small>Siguiente</small><b>'+ks[at+1]+'</b></button>':'')+'</div></div>'},
@@ -527,7 +526,7 @@ if(n=x('#next')){const i=+n.dataset.i,j=+n.dataset.j;show(j+1<D.M[i].l.length?['
 document.addEventListener('input',e=>{if(e.target.id=='s')filtra()});
 show(['home']);
 
-const VER='982a58cb45';let vt=0;
+const VER='f9aabe0e05';let vt=0;
 const nueva=async()=>{if(!/^https/.test(location.protocol)||Date.now()-vt<5000)return;vt=Date.now();try{const r=await fetch(location.pathname,{cache:'reload'});if(!r.ok)return;const m=(await r.text()).match(/const VER='(\w+)'/);
 if(m&&m[1]!=VER&&view[0]=='home'&&sessionStorage.getItem('v')!=m[1]){sessionStorage.setItem('v',m[1]);location.reload()}}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)nueva()});addEventListener('pageshow',nueva);
